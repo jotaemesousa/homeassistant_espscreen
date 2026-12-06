@@ -26,18 +26,21 @@ base=$(git describe --tags --abbrev=0 --match 'screens-v*' HEAD)
 target=${target:-$(git tag -l 'screens-v*' --sort=-v:refname | head -1)}
 version() { git show "$1:packages/core.yaml" | sed -nE 's/^ *SCREEN_FIRMWARE_VERSION: *"([^"]+)".*/\1/p' | head -1; }
 echo "On $base (firmware $(version "$base")), moving to $target (firmware $(version "$target"))."
-if [[ "$base" == "$target" ]]; then echo "Already there."; exit 0; fi
+if [[ "$base" == "$target" ]]; then
+  echo "Already there."
+  (( push || compile )) || exit 0
+else
+  backup="ha-hmi-on-$base"
+  git branch -f "$backup" HEAD
+  echo "Old branch kept as $backup. Commits to move:"
+  git log --oneline "$base..HEAD"
 
-backup="ha-hmi-on-$base"
-git branch -f "$backup" HEAD
-echo "Old branch kept as $backup. Commits to move:"
-git log --oneline "$base..HEAD"
-
-if ! git rebase --onto "$target" "$base"; then
-  echo
-  echo "A conflict: fix the files git names, then 'git add <file>' and 'git rebase --continue'."
-  echo "To give up: 'git rebase --abort' (the branch goes back to $backup's state)."
-  exit 1
+  if ! git rebase --onto "$target" "$base"; then
+    echo
+    echo "A conflict: fix the files git names, then 'git add <file>' and 'git rebase --continue'."
+    echo "To give up: 'git rebase --abort' (the branch goes back to $backup's state)."
+    exit 1
+  fi
 fi
 
 esphome=${ESPHOME:-$(command -v esphome || echo "$HOME/.local/share/io.esphome.builder/python/bin/esphome")}
@@ -45,9 +48,16 @@ esphome=${ESPHOME:-$(command -v esphome || echo "$HOME/.local/share/io.esphome.b
 echo "Config valid on $target."
 if (( compile )); then "$esphome" compile ha-hmi-espscreens.yaml; fi
 
+# origin/ha-hmi only ever moves forward: one commit on top of it with exactly this branch's files, so no force-push.
+publish() {
+  git fetch -q origin ha-hmi
+  local commit
+  commit=$(git commit-tree "HEAD^{tree}" -p origin/ha-hmi -m "ha-hmi: $target (the tree of $(git rev-parse --short HEAD))")
+  git push origin "$commit:refs/heads/ha-hmi"
+}
 if (( push )); then
-  git push --force-with-lease origin "HEAD:ha-hmi"
+  publish
   echo "Pushed. Press Update in Tessera."
 else
-  echo "Publish with: git push --force-with-lease origin HEAD:ha-hmi"
+  echo "Publish with: $0 $target --push"
 fi
