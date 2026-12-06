@@ -2,7 +2,8 @@
 // Its test: tests/test_talk_uplink.cpp.
 #include "talk_uplink.h"
 
-#if defined(USE_MICROPHONE) && defined(USE_LIVE_VIEW)
+// http_get.cpp, which it connects with, is built only with the pictures (camera.yaml).
+#if defined(USE_MICROPHONE) && defined(USE_LIVE_VIEW) && defined(SCREEN_PICTURES)
 #include <algorithm>
 #include <cstring>
 #include <memory>

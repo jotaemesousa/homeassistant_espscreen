@@ -80,7 +80,7 @@ interval:
   - interval: 10s
     then:
       - lambda: |-
-          if (!id(display_dimmed)) { id(hahmi_dimmed_since) = 0; return; }
+          if (!screen_standby::the().in_standby()) { id(hahmi_dimmed_since) = 0; return; }
           if (id(hahmi_dimmed_since) == 0) id(hahmi_dimmed_since) = millis();
           if (!id(hahmi_deep_sleep_on).state) return;
           if (ota_status::now.phase == ota_status::Phase::running) return;
