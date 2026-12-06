@@ -63,6 +63,7 @@ inline constexpr Named NAMES[] = {
   {"soundbar", 0xF17DB},
   {"headphones", 0xF02CB},
   {"microphone", 0xF036C},
+  {"phone", 0xF03F2},
   {"piano", 0xF067D},
   {"guitar-acoustic", 0xF0771},
   {"television", 0xF0502},
@@ -213,8 +214,14 @@ inline constexpr Named NAMES[] = {
   {"repeat-once", 0xF0458},
   {"account-music", 0xF0803},
   {"folder", 0xF024B},
+  {"cake-variant", 0xF00EB},
+  {"gift", 0xF0E44},
+  {"party-popper", 0xF1056},
+  {"star", 0xF04CE},
   {"calendar-blank", 0xF00EE},
   {"calendar-check", 0xF00EF},
+  {"clipboard-list", 0xF10D4},
+  {"form-textbox", 0xF060E},
   {"account-arrow-right", 0xF0B53},
   {"air-filter", 0xF0D43},
   {"air-humidifier", 0xF1099},
@@ -356,6 +363,9 @@ inline constexpr Named NAMES[] = {
   {"power-sleep", 0xF0904},
   {"refresh-auto", 0xF18F2},
   {"rocket-launch", 0xF14DE},
+  {"finance", 0xF081F},
+  {"fire-circle", 0xF1807},
+  {"heat-wave", 0xF1A45},
 };
 inline constexpr size_t NAME_COUNT = sizeof(NAMES) / sizeof(NAMES[0]);
 // Codepoint of a name the fonts carry; 0 for any other name.

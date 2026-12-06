@@ -153,7 +153,7 @@ binary_sensor:
     on_press:
       - if:
           condition:
-            lambda: 'return id(display_dimmed);'
+            lambda: 'return screen_standby::the().in_standby();'
           then:
             - button.press: wake_button
           else:

@@ -5,6 +5,7 @@
 // literal pool of one object file must stay within reach of all of its code (page_receiver.cpp says how that broke).
 #include "esphome/core/log.h"
 #include "runtime_tiles.h"
+#include "draw_text.h"
 
 #include <unordered_map>
 
@@ -100,6 +101,7 @@ static bool meets(const lv_area_t &clip, int x1, int y1, int x2, int y2) {
 // Only what meets the area being redrawn is handed to LVGL: a moving dot redraws a few pixels, not the card.
 static void draw(lv_event_t *e) {
   auto *canvas = static_cast<lv_obj_t *>(lv_event_get_current_target(e));
+  rt::CardScope look(canvas);  // drawn by LVGL, in its card's look (docs/THEME.md "A card's look")
   View *view = view_of(canvas);
   if (!view) return;
   auto *layer = lv_event_get_layer(e);
@@ -185,7 +187,7 @@ static void draw(lv_event_t *e) {
     dsc.font = font; dsc.color = paint(t.paint); dsc.text = t.s.c_str();
     dsc.align = t.centre ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_LEFT;
     lv_area_t box{x1, y1, x1 + t.w - 1, y1 + h - 1};
-    lv_draw_label(layer, &dsc, &box);
+    draw_text::label(layer, dsc, box);
   }
 }
 
@@ -401,14 +403,29 @@ void render(Widgets &w, const Tile &t, int width, int height) {
     view.dots[i].color = lv_color_to_u32(paint(view.scene.flows[i].paint)) & 0xFFFFFF;
     view.dots[i].cx = -1e6f;  // repainted below at its place now
   }
-  advance(w, esphome::millis());
+  // The dots travel, so a still glass has none: its lines and arrows say which way the power goes.
+  const bool moves = !screen_motion::still();
+  if (moves) advance(w, esphome::millis());
   lv_obj_invalidate(canvas);
-  if (!view.scene.flows.empty()) {
+  if (moves && !view.scene.flows.empty()) {
     if (!timer) timer = lv_timer_create(tick, FRAME_MS, nullptr);
     else lv_timer_resume(timer);
   }
 }
 
+bool part_at(const Widgets &w, const lv_point_t &point, lv_area_t &area) {
+  View *view = w.energy;
+  auto *canvas = w.parts[0];
+  if (!view || !canvas || !view->scene.ok) return false;
+  lv_area_t a;
+  lv_obj_get_coords(canvas, &a);
+  const ec::Circle *hit = ec::hit(view->scene, float(point.x - a.x1), float(point.y - a.y1), ui::touch_min());
+  Sensor sensor;
+  if (!hit || !view->data || !reading(*view->data, hit->entity, sensor)) return false;
+  const int x = a.x1 + int(std::lround(hit->c.x)) - hit->d / 2, y = a.y1 + int(std::lround(hit->c.y)) - hit->d / 2;
+  area = {x, y, x + hit->d - 1, y + hit->d - 1};
+  return true;
+}
 bool tap(Widgets &w, const Tile &t, const lv_point_t &point) {
   View *view = w.energy;
   auto *canvas = w.parts[0];

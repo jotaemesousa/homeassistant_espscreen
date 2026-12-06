@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The add-on's home (app 0.4.0): every screen of the house with its home page as it stands on the glass right now, the
 // page shown when no screen is chosen and where the logo leads. A click on a screen opens it in the editor.
-import { computed, onMounted, reactive } from "vue";
+import { computed, onMounted, reactive, useTemplateRef } from "vue";
 import { t } from "../i18n";
 import { barMetricsFor } from "../model/topbar";
 import { boardTitle } from "../model/boards";
@@ -14,6 +14,7 @@ import { previewShapeOf } from "../model/preview";
 import type { Screen } from "../types";
 import FirmwarePreview from "./FirmwarePreview.vue";
 import DonateCard from "./DonateCard.vue";
+import FundingCard from "./FundingCard.vue";
 import TileCard from "./TileCard.vue";
 import TopbarSvg from "./TopbarSvg.vue";
 import Icon from "./ui/Icon.vue";
@@ -24,11 +25,13 @@ import { useUiStore } from "../stores/ui";
 import { useBuildsStore } from "../stores/builds";
 import { useBrokenStore } from "../stores/broken";
 import { useEntitiesStore } from "../stores/entities";
-import { drawsPictures, useScreenStore } from "../stores/screen";
+import { drawsPictures, inksOf, useScreenStore } from "../stores/screen";
 import { useSessionStore } from "../stores/session";
 import { useInventoryStore } from "../stores/inventory";
 
 const ui = useUiStore();
+// The funding request first; the support card waits until it is put away.
+const funding = useTemplateRef<InstanceType<typeof FundingCard>>("funding");
 const entities = useEntitiesStore();
 const scr = useScreenStore();
 const session = useSessionStore();
@@ -45,7 +48,10 @@ const views = computed(() => inv.inventory.screens.map((screen) => {
   return { screen, view, live, layout: record?.format === "pages-v2" ? record.layout : null };
 }));
 const drawn = reactive(new Set<string>());
+// A firmware that went no further (it did not load, or a frame threw) gives a screen its mockup back for this visit; a
+// refresh the app refused or did not answer does not, the preview asks again by itself (FirmwarePreview.vue `failed`).
 const failed = reactive(new Set<string>());
+function stopped(id: string, final: boolean) { if (final) failed.add(id); }
 const liveWidth = (shape: { width: number; height: number }) => `min(100%, ${Math.round(STAGE * shape.width / shape.height)}px)`;
 const online = computed(() => inv.inventory.screens.filter((screen) => screen.online).length);
 const scale = (style: Record<string, string>, shape: { width: number; height: number }) => {
@@ -78,13 +84,13 @@ onMounted(entities.loadOverview);
     </header>
     <BrokenNotice />
     <div class="home-grid">
-      <div v-for="{ screen, view, live, layout } in views" :key="screen.id" role="button" tabindex="0" class="home-card" :class="{ away: !screen.online }"
+      <div v-for="{ screen, view, live, layout } in views" :key="screen.id" role="button" tabindex="0" class="home-card" :class="{ away: !screen.online && !builds.isBuilding(screen) }"
         :aria-label="t('editor.home.open', { name: screen.name })" @click="session.select(screen.id)" @keydown.enter.prevent="session.select(screen.id)" @keydown.space.prevent="session.select(screen.id)">
         <span class="home-stage">
           <span v-if="live && layout && !failed.has(screen.id)" class="home-live" :style="{ width: liveWidth(live) }" aria-hidden="true">
             <FirmwarePreview :key="`${screen.id}:${JSON.stringify(live)}`" :width="live.width" :height="live.height" :dpi="live.dpi"
-              :columns="live.columns" :rows="live.rows" :layout="layout" :pictures="drawsPictures(screen)" :dark="screen.settings?.values?.dark_mode === true" still
-              @ready="drawn.add(screen.id)" @failed="failed.add(screen.id)" />
+              :columns="live.columns" :rows="live.rows" :layout="layout" :pictures="drawsPictures(screen)" :inks="inksOf(screen)" :dark="screen.settings?.values?.dark_mode === true" :plugins-of="screen" still
+              @ready="drawn.add(screen.id)" @failed="(_message: string, final: boolean) => stopped(screen.id, final)" />
           </span>
           <span v-if="view && !(live && layout && drawn.has(screen.id) && !failed.has(screen.id))" class="home-glass"
             :style="{ zoom: scale(view.style, view.shape) }" aria-hidden="true">
@@ -98,7 +104,8 @@ onMounted(entities.loadOverview);
               </span>
             </span>
           </span>
-          <span v-else class="home-empty"><Icon name="view-dashboard-outline" />{{ t("editor.home.no_layout") }}</span>
+          <!-- Only a screen with nothing to draw: not the mockup, and not the firmware's own preview that took its place. -->
+          <span v-if="!view && !(live && layout && !failed.has(screen.id))" class="home-empty"><Icon name="view-dashboard-outline" />{{ t("editor.home.no_layout") }}</span>
         </span>
         <span class="home-foot">
           <ProgressRing v-if="building(screen)" class="home-ring" :size="16" :percent="builds.buildProgress(screen)?.percent ?? 0"
@@ -120,7 +127,8 @@ onMounted(entities.loadOverview);
       </div>
       <button type="button" class="home-new" @click="ui.go('#new-screen')"><Icon name="plus" class="home-plus" />{{ t("editor.nav.new_screen") }}</button>
     </div>
-    <DonateCard />
+    <FundingCard ref="funding" />
+    <DonateCard v-if="funding && !funding.open" />
   </section>
 </template>
 

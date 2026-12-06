@@ -4,6 +4,7 @@
 // wraps on a P4). A call the engine takes whole goes straight on; one it would stall on goes in the pieces the plan
 // gives, one after the other, each as blocking as the call was. Every call is noted in the trace (ppa_trace.h) on its
 // way in and on its way back.
+// Its test: tests/test_ppa_guard.cpp.
 #include "ppa_guard.h"
 #include "ppa_trace.h"
 #include "glass.h"
@@ -189,13 +190,15 @@ static esp_err_t copy_guarded(ppa_client_handle_t client, const ppa_srm_oper_con
   if (n == 1) return __real_ppa_do_scale_rotate_mirror(client, config);
   if (n == 0) {
     if (given_up++ == 0)
-      ESP_LOGW(TAG, "a turned copy of %ux%u may hang the 2D-DMA (DIG-734) and has no safe pieces; copied as it is",
-               (unsigned) block.w, (unsigned) block.h);
+      ESP_LOGW(TAG, "a copy of %ux%u turned %u at %u/16 may hang the 2D-DMA (DIG-734) and has no safe pieces; copied as it is",
+               (unsigned) block.w, (unsigned) block.h, (unsigned) block.angle * 90,
+               (unsigned) (block.sx.whole * ppa_guard::FRAG_MAX + block.sx.frag));
     return __real_ppa_do_scale_rotate_mirror(client, config);
   }
   if (guarded++ < TOLD_AT_MOST)
-    ESP_LOGI(TAG, "a turned copy of %ux%u would hang the 2D-DMA (DIG-734): copied in %d pieces", (unsigned) block.w,
-             (unsigned) block.h, n);
+    ESP_LOGI(TAG, "a copy of %ux%u turned %u at %u/16 would hang the 2D-DMA (DIG-734): copied in %d pieces",
+             (unsigned) block.w, (unsigned) block.h, (unsigned) block.angle * 90,
+             (unsigned) (block.sx.whole * ppa_guard::FRAG_MAX + block.sx.frag), n);
   for (int i = 0; i < n; ++i) {
     ppa_srm_oper_config_t own = *config;
     own.in.block_offset_x = config->in.block_offset_x + plan[i].in_x;

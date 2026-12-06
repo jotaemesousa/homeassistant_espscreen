@@ -235,6 +235,8 @@ def refusal(entity_id, name, key, value):
         return t('addon.errors.home_assistant.no_graph', name=label)
     if key == 'display' and value == 'forecast':
         return t('addon.errors.home_assistant.no_forecast', name=label)
+    if key == 'display' and value == 'hourly':
+        return t('addon.errors.home_assistant.no_hourly', name=label)
     if key == 'display' and value == 'meter':
         return t('addon.errors.home_assistant.no_meter', name=label)
     return t('addon.errors.home_assistant.no_control', name=label)
@@ -251,7 +253,7 @@ def unsupported(tile, previous, caps):
         ('tap', options.get('tap') == 'toggle' and not caps.get('toggle')),
         ('inline', options.get('inline') == 'slider' and not caps.get('inline')),
         ('controls', options.get('controls', 'none') != 'none' and options.get('controls') not in caps.get('controls', ())),
-        ('display', options.get('display') in ('graph', 'forecast', 'meter') and options.get('display') not in caps.get('displays', ())),
+        ('display', options.get('display') in ('graph', 'forecast', 'hourly', 'meter') and options.get('display') not in caps.get('displays', ())),
     )
     for key, refused in checks:
         if refused and (previous is None or before.get(key) != options.get(key)):
@@ -262,7 +264,7 @@ def unsupported(tile, previous, caps):
 
 # Domains whose tiles and cards show the raw state where no word of the screen's own fits (app 0.2.67): the app sends
 # Home Assistant's word for it. The screen's own words (On, Off, Docked, a binary sensor's Open) stay as they are.
-WORD_DOMAINS = frozenset(('cover', 'media_player', 'vacuum', 'select', 'input_select', 'sensor'))
+WORD_DOMAINS = frozenset(('cover', 'media_player', 'vacuum', 'select', 'input_select', 'sensor', 'water_heater'))
 WORD_BYTES = 32
 
 

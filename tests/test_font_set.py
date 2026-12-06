@@ -9,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import profiles  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from firmware_sources import runtime_source  # noqa: E402
 
 TEXT = {'sublabel', 'label', 'sublabel_big', 'headline', 'watch_value'}          # S, M, L, XL and the large value
@@ -19,6 +18,8 @@ DIGITS = {'clock_digits', 'setpoint_digits', 'display_digits', 'bedside_digits'}
 ICONS = {'materialdesign_icons_mini', 'materialdesign_icons', 'materialdesign_icons_big', 'watch_icon', 'materialdesign_icons_back',
          'materialdesign_icons_status'}
 MARK = {'brand_wordmark'}
+# The boards whose glass takes a large cover tile (media_large.h) and nothing else on it: packages/features/large-title.yaml.
+LARGE = {'large_title'}
 
 
 def fonts(name):
@@ -29,7 +30,7 @@ class FontSetTests(unittest.TestCase):
     def test_every_board_renders_the_set_and_nothing_else(self):
         for name in profiles.PROFILES:
             with self.subTest(name):
-                self.assertEqual({font for font, _ in fonts(name)}, TEXT | DIGITS | ICONS | MARK)
+                self.assertEqual({font for font, _ in fonts(name)}, TEXT | DIGITS | ICONS | MARK | (LARGE if 'FONT_LARGE_TITLE: "large_title"' in profiles.resolved(name) else set()))
 
     def test_the_bedside_clock_takes_the_display_step_where_its_own_would_be_barely_larger(self):
         # A 4-inch Guition and a CYD: the page takes digits less than a fifth larger than half its width, so the clock
