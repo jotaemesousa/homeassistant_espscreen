@@ -434,6 +434,25 @@
        "icon": "floor-lamp"
       },
       "interaction": {}
+     },
+     {
+      "id": "c13012599194cbe3",
+      "content": {
+       "kind": "builtin",
+       "name": "text"
+      },
+      "placement": {
+       "row": 1,
+       "column": 2,
+       "columns": 1,
+       "rows": 2
+      },
+      "appearance": {
+       "label": "Refeições Teté",
+       "presentation": "tall",
+       "textTemplate": "## Refeições Teté\n{% set today = states('sensor.hmi_meal_today') %}\n{% set tomorrow = states('sensor.hmi_meal_tomorrow') %}\n:accent[Hoje]\n{{ today if today not in ['unknown', 'unavailable', ''] else '—' }}\n:accent[Amanhã]\n{{ tomorrow if tomorrow not in ['unknown', 'unavailable', ''] else '—' }}"
+      },
+      "interaction": {}
      }
     ]
    },
@@ -1079,56 +1098,40 @@
       "interaction": {}
      },
      {
-      "id": "1e3d6ccddccabd86",
+      "id": "5b25f830207aa668",
       "content": {
-       "kind": "entity",
-       "entityId": "sensor.hmi_meal_today"
+       "kind": "builtin",
+       "name": "text"
       },
       "placement": {
        "row": 1,
        "column": 0,
-       "columns": 1,
-       "rows": 1
+       "columns": 2,
+       "rows": 2
       },
       "appearance": {
-       "label": "Refeição hoje",
-       "icon": "silverware-fork-knife"
+       "label": "Compras",
+       "presentation": "square",
+       "textTemplate": "## Compras\n{% set items = (state_attr('sensor.hmi_grocery_list', 'active') or '') | trim %}\n{% if items %}\n{% for item in items.split('\\n') if item | trim %}\n- {{ item | trim }}\n{% endfor %}\n{% else %}\n:good[Lista vazia]\n{% endif %}"
       },
       "interaction": {}
      },
      {
-      "id": "1b8a23234247a9ed",
+      "id": "a9069d11ad0cf790",
       "content": {
-       "kind": "entity",
-       "entityId": "sensor.hmi_meal_tomorrow"
-      },
-      "placement": {
-       "row": 1,
-       "column": 1,
-       "columns": 1,
-       "rows": 1
-      },
-      "appearance": {
-       "label": "Refeição amanhã",
-       "icon": "silverware-fork-knife"
-      },
-      "interaction": {}
-     },
-     {
-      "id": "f4bca7722d9eaf77",
-      "content": {
-       "kind": "entity",
-       "entityId": "sensor.hmi_grocery_list"
+       "kind": "builtin",
+       "name": "text"
       },
       "placement": {
        "row": 1,
        "column": 2,
        "columns": 1,
-       "rows": 1
+       "rows": 2
       },
       "appearance": {
-       "label": "Compras",
-       "icon": "fridge"
+       "label": "Refeições Teté",
+       "presentation": "tall",
+       "textTemplate": "## Refeições Teté\n{% set today = states('sensor.hmi_meal_today') %}\n{% set tomorrow = states('sensor.hmi_meal_tomorrow') %}\n:accent[Hoje]\n{{ today if today not in ['unknown', 'unavailable', ''] else '—' }}\n:accent[Amanhã]\n{{ tomorrow if tomorrow not in ['unknown', 'unavailable', ''] else '—' }}"
       },
       "interaction": {}
      }
