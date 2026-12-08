@@ -9,6 +9,10 @@ substitutions:
   FONT_HEADLINE_SIZE: "18"
   FONT_SUBLABEL_BIG_SIZE: "14"
   FONT_WATCH_VALUE_SIZE: "26"
+  # The tile icons at the same 0.7, so a 3 x 3 tile's name keeps its room beside the circle.
+  TILE_ICON_SIZE: "38"
+  FONT_ICON_SIZE: "29"
+  FONT_ICON_MINI_SIZE: "18"
 
 packages:
   board: !include packages/boards/lab-hahmi.yaml
