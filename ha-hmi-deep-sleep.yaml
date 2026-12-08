@@ -26,12 +26,14 @@ globals:
 deep_sleep:
   id: hahmi_deep_sleep
   touch_wakeup: true
-  esp32_ext1_wakeup:
-    mode: ANY_LOW
-    pins:
-      - number: GPIO0
-        allow_other_uses: true
-        ignore_strapping_warning: true
+  # ext0, not ext1: ESPHome keeps this pin's pull-up on and held through the sleep only for wakeup_pin.
+  wakeup_pin:
+    number: GPIO0
+    inverted: true
+    mode: {input: true, pullup: true}
+    allow_other_uses: true
+    ignore_strapping_warning: true
+  wakeup_pin_mode: INVERT_WAKEUP
 
 binary_sensor:
   - id: !extend board_touch_pad
@@ -52,7 +54,7 @@ text_sensor:
     update_interval: 60s
     lambda: |-
       switch (esp_sleep_get_wakeup_cause()) {
-        case ESP_SLEEP_WAKEUP_EXT1: return std::string("Button (GPIO0)");
+        case ESP_SLEEP_WAKEUP_EXT0: return std::string("Button (GPIO0)");
         case ESP_SLEEP_WAKEUP_TOUCHPAD: return std::string("Touch pad");
         case ESP_SLEEP_WAKEUP_TIMER: return std::string("07:00 timer");
         case ESP_SLEEP_WAKEUP_UNDEFINED: return std::string("Not from deep sleep");
