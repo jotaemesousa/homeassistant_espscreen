@@ -44,6 +44,21 @@ binary_sensor:
     on_press:
       - script.execute: hahmi_morning_update
 
+text_sensor:
+  - platform: template
+    name: "Wake reason"
+    icon: "mdi:sleep-off"
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      switch (esp_sleep_get_wakeup_cause()) {
+        case ESP_SLEEP_WAKEUP_EXT1: return std::string("Button (GPIO0)");
+        case ESP_SLEEP_WAKEUP_TOUCHPAD: return std::string("Touch pad");
+        case ESP_SLEEP_WAKEUP_TIMER: return std::string("07:00 timer");
+        case ESP_SLEEP_WAKEUP_UNDEFINED: return std::string("Not from deep sleep");
+        default: return std::to_string((int) esp_sleep_get_wakeup_cause());
+      }
+
 switch:
   - platform: template
     id: hahmi_deep_sleep_on
