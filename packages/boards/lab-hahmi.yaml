@@ -150,14 +150,11 @@ binary_sensor:
       mode: {input: true, pullup: true}
       ignore_strapping_warning: true
       allow_other_uses: true
+    # Without it a bouncing press wakes the screen and puts it straight back in standby.
+    filters:
+      - delayed_on_off: 20ms
     on_press:
-      - if:
-          condition:
-            lambda: 'return screen_standby::the().in_standby();'
-          then:
-            - button.press: wake_button
-          else:
-            - button.press: sleep_button
+      - script.execute: standby_key
   # The capacitive touch pad on GPIO3.
   - platform: esp32_touch
     id: board_touch_pad
