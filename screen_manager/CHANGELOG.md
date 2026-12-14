@@ -1,3 +1,24 @@
+## 0.4.124 (firmware 0.77.1 for sensecapd1)
+
+- **The SenseCAP Indicator keeps its colours.** Since app 0.4.111 a SenseCAP Indicator could start with wrong or pale colours after its power had been off, with an earlier picture behind the page, and a restart did not help. Its panel was no longer reset before it was set up; now it is. Press Update on your SenseCAP to get it: the colours come back as the screen restarts. Tested on a D1 by taking its power away before and after. GitHub #512.
+- **GX or DX, told by the touch.** New screen said to take the DX panel when a SenseCAP Indicator looks pale. That was wrong, sorry: a screen that answers your touch with GX has the GX panel. Did you choose DX, and does the screen ignore your touch or stay blank? Change `PANEL: "DX"` to `PANEL: "GX"` in the screen's own YAML and install it over Wi-Fi under Firmware & USB, or install it again over USB in New screen with GX.
+
+## 0.4.123 (firmware 0.77.0)
+
+- **A wide clock no longer restarts the screen.** The clock tile's digital face is drawn in dots since firmware 0.74.0. On a tile five or six cells wide that asked for more of the chip's own memory in one piece than a screen may have free: the screen restarted as its tiles loaded, and an update went back to the firmware before it. What a clock face draws is now kept in the large memory, for every face, on a tile and on the screensaver. Needs a firmware update. Tested with the page of a screen that had it, replayed on a computer: it stopped in this clock before and draws now. A 10.1-inch Guition took the update over Wi-Fi with its pages and settings kept and showed the dots over its full width without a restart.
+
+## 0.4.122 (firmware 0.76.0)
+
+- **An Apple TV on the screensaver, only while one app plays.** "Only while it plays on" lists an Apple TV's apps, but the screensaver compared them with a source the Apple TV never reports, so a chosen app never counted. It now goes by the app that plays, as Home Assistant reports it. Updating the app is enough. GitHub #554.
+- **A screen on Ethernet takes plugins.** A screen without Wi-Fi has no IP address sensor, so the app did not know where to install a plugin or an update. It now uses the address Home Assistant itself reaches the screen at. Updating the app is enough. GitHub #551.
+- **Station logos from Wikimedia and from a moved address.** Some favourites showed a folder instead of their logo: Wikimedia refuses a picture to an app that does not say who it is, and a logo that had moved to another address was read as a page. The app now names itself when it fetches a public picture and follows a move to another public address. Updating the app is enough. GitHub #552.
+- **A template tile on a 4 MB screen says why.** A screen built with 4 MB of flash has no template tile, but the app asked for a newer firmware it already ran. It now says the tile needs a screen with 8 MB of flash or more, and the same for the to-do and Call tiles. GitHub #538.
+- **Your own "Tessera:" automations show in Events.** An automation you wrote yourself and named "Tessera: ..." was missing from the Alerts and Doorbell lists. It now shows in the list of what it fires, and the app still leaves it alone. GitHub #501.
+- **A quieter app log.** A camera stream with broken video wrote one warning per frame, which filled a troubleshooting report with little else. The same warning now shows once a minute with a count.
+- **The SenseCAP Indicator's DX panel.** Seeed builds the Indicator with one of two panels, GX or DX, under the same model number. New screen now asks which one yours has. With the DX panel built as GX, the screen looked pale with an earlier picture ghosting behind it. The DX choice follows Seeed's own firmware and is new: tell us how it works on yours.
+- **A weather or sun tile of one cell.** The library showed a weather tile and the sun at one cell with their forecast and day path, which need two cells, so the editor refused to place them ("Tile options need normalization"). One cell now gives the normal weather or sun tile; two cells and more keep the forecast and the day path. GitHub #506.
+- **What the screen update is for.** Firmware 0.76.0 looks and works as 0.75.0 does. It moves the weather card's full screen into a part of its own, which gives the boards with an ESP32-S3 room to grow again. Everything above comes with the app; only a SenseCAP Indicator with the DX panel needs to be installed again, with that panel chosen.
+
 ## 0.4.121 (firmware 0.75.0)
 
 - **A button's icon could not be chosen.** On a button tile, the Icon and colour section of the editor stood empty, so there was no way to give the button an icon of its own. It now has the icon picker, as every other tile. Updating the app is enough; the screen needs no update.
