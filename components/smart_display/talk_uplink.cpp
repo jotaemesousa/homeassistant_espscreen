@@ -45,6 +45,7 @@ struct Run {
   psram_task::Task task;
   std::atomic<bool> stopping{false}, done{false};
 };
+
 Run *run = nullptr;
 std::atomic<State> now{State::OFF};
 std::atomic<float> shown_bar{0.0f};
@@ -122,7 +123,10 @@ void task_main(void *arg) {
         if (n > 0) {
           have += n;
           const auto h = http_get::parse_head(head, have);
-          if (h.complete) { status = h.status; break; }
+          if (h.complete) {
+            status = h.status;
+            break;
+          }
           if (have >= sizeof head - 1) break;
         } else if (n == 0 || (errno != EAGAIN && errno != EWOULDBLOCK)) {
           break;
@@ -231,7 +235,8 @@ bool start(const std::string &url) {
   need_echo(true);
   source->start();
   const auto info = source->get_audio_stream_info();
-  ESP_LOGI(TAG, "the microphone gives %u Hz, %u bits, %u channels", (unsigned) info.get_sample_rate(), (unsigned) info.get_bits_per_sample(), (unsigned) info.get_channels());
+  ESP_LOGI(TAG, "the microphone gives %u Hz, %u bits, %u channels", (unsigned) info.get_sample_rate(),
+           (unsigned) info.get_bits_per_sample(), (unsigned) info.get_channels());
   return true;
 }
 
@@ -249,6 +254,7 @@ void tap(void *stream_buffer) {
   need_echo(true);
   source->start();
 }
+
 void untap() {
   if (!tapped.exchange(nullptr, std::memory_order_acq_rel)) return;
   // The microphone's task may be inside on_samples with the buffer it read a moment ago: it writes without waiting, and

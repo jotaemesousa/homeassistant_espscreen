@@ -137,8 +137,8 @@ python_packages() {
 import importlib.util, sys
 wanted = {'aiohttp': 'aiohttp', 'yaml': 'PyYAML', 'PIL': 'Pillow', 'fontTools': 'fonttools', 'jinja2': 'jinja2',
           'noise': 'noiseprotocol',
-          # The add-on's ESPHome (screen_manager/Dockerfile), with its FreeType: the icon boxes of tools/generate_icons.py
-          # and tests/test_icon_glyphs.py are what its font component builds.
+          # The add-on's ESPHome (screen_manager/Dockerfile), with its FreeType: the icon boxes of
+          # tests/test_icon_glyphs.py are what its font component builds.
           'esphome': 'esphome', 'freetype': 'freetype-py'}
 missing = [package for module, package in wanted.items() if importlib.util.find_spec(module) is None]
 print(sys.executable, sys.version.split()[0])
@@ -174,6 +174,8 @@ cpp_tests() {
   ((total > 0 && good == total))
 }
 
+# The firmware's C++ is laid out by .clang-format; python3 tools/format_cpp.py does it.
+cpp_laid_out() { cd "$ROOT" && "$PYTHON" tools/format_cpp.py --check; }
 packages_current() { cd "$ROOT" && "$PYTHON" tools/check_packages.py; }
 icons_current() { cd "$ROOT" && "$PYTHON" tools/generate_icons.py --check; }
 # The tile catalogue (docs/CATALOGUE.md): what each entity type can do, from catalogue/*.yaml to what the add-on, the
@@ -227,12 +229,11 @@ translations_check() { cd "$ROOT" && "$PYTHON" tools/i18n.py check > "$WORK/i18n
 editor_install() { cd "$ROOT/web" && npm ci --no-audit --no-fund; }
 editor_tests() { cd "$ROOT/web" && npm test; }
 editor_lint() { cd "$ROOT/web" && npm run lint; }
-# The editor's mockup against the firmware's numbers (tests/test_editor_parity.py, its faces in
-# tests/test_editor_parity_faces.py, its icons in their circles in tests/test_icon_glyphs.py, its plural rules in
+# The editor's pages against the firmware's numbers (tests/test_editor_parity.py, its plural rules in
 # tests/test_language_region.py): they need web/node_modules,
 # which the Python tests above run before, so they run here again, where a missing piece is a failure and not a skip.
 editor_parity() {
-  cd "$ROOT" && EDITOR_PARITY=1 "$PYTHON" -m unittest tests.test_editor_parity tests.test_editor_parity_faces tests.test_icon_glyphs \
+  cd "$ROOT" && EDITOR_PARITY=1 "$PYTHON" -m unittest tests.test_editor_parity \
     tests.test_language_region.NotationTests.test_plural_rules_of_the_editor_match_the_addons
 }
 editor_types() { cd "$ROOT/web" && npm run check; }
@@ -279,6 +280,7 @@ esphome_version() {
 # copy of each profile compiles in a temporary checkout/ folder with placeholder secrets of the same length as real ones,
 # beside links to this tree's components, fonts and packages (the shared core and the board files the profile includes,
 # which a checkout entry names as ../packages): this commit's code, never GitHub's main, never the real secrets.yaml.
+PLUGIN_BOARDS=(cyd guition)  # the boards also built with a plugin in them (compile_plugin)
 prepare_profiles() {
   local root="$WORK/config" config="$WORK/config/checkout" board file
   mkdir -p "$config" && ln -s "$ROOT/components" "$root/components" && ln -s "$ROOT/fonts" "$root/fonts" \
@@ -316,26 +318,29 @@ EOF
       return 1
     fi
   done < <(board_entries)
-  # The Guition with the host probe plugin (tests/fixtures/plugins/host_probe) in it, the way the app builds a screen
+  # The Guition and the CYD with the host probe plugin (tests/fixtures/plugins/host_probe) in it, the way the app builds a screen
   # with plugins (plugins.Plugins.sidecar: its plugin.yaml as a package, its components as a local source): a change to
-  # the plugin API that no plugin builds against any more fails here, on the add-on's ESPHome, before a release.
-  if [[ -f "$config/check-guition.yaml" ]]; then
-    cat > "$config/check-plugin.yaml" <<EOF2 || return 1
-# The Guition with the host probe plugin in it (tools/check.sh, docs/TESTING.md "2. Firmware builds").
+  # the plugin API that no plugin builds against any more fails here, on the add-on's ESPHome, before a release. The CYD
+  # is the one a plugin's code pushes out of the Xtensa literal range first (GitHub #616).
+  for board in "${PLUGIN_BOARDS[@]}"; do
+    [[ -f "$config/check-$board.yaml" ]] || continue
+    cat > "$config/check-plugin-$board.yaml" <<EOF2 || return 1
+# The $board with the host probe plugin in it (tools/check.sh, docs/TESTING.md "2. Firmware builds").
 packages:
-  screen: !include check-guition.yaml
+  screen: !include check-$board.yaml
   plugin_host_probe: !include $ROOT/tests/fixtures/plugins/host_probe/plugin.yaml
 external_components:
   - source: {type: local, path: $ROOT/tests/fixtures/plugins/host_probe/components}
 EOF2
-  fi
+  done
   echo "Check profiles in $config"
 }
 
+# compile_plugin BOARD: one of PLUGIN_BOARDS with the host probe plugin in it.
 compile_plugin() {
   cd "$WORK/config/checkout" || return 1
-  "${ESPHOME_CMD[@]}" -s DEVICE_NAME check-plugin -s DEVICE_FRIENDLY_NAME "Check plugin" compile check-plugin.yaml || return 1
-  note "the Guition with host_probe"
+  "${ESPHOME_CMD[@]}" -s DEVICE_NAME "check-plugin-$1" -s DEVICE_FRIENDLY_NAME "Check plugin $1" compile "check-plugin-$1.yaml" || return 1
+  note "$1 with host_probe"
 }
 
 # The boards that ship and their checkout entries, one "board entry" per line (tools/profiles.py is the one list).
@@ -529,6 +534,7 @@ if ((want_fast)); then
   run "Python tests" python_tests
   run "C++ tests" cpp_tests
   run "Packages fit together" packages_current
+  run "C++ laid out" cpp_laid_out
   run "Board shapes for the manager" shapes_current
   run "Entry files of every board" entries_current
   run "Issue template boards" issue_templates_current
@@ -625,11 +631,15 @@ if ((want_firmware)); then
       fi
       run "Firmware: $board" compile_board "$board"
       if ((last_ok)); then run "Literal margin: $board" literal_margin "$board"; fi
-      if [[ $board == guition ]]; then
-        if ((last_ok)); then run "Firmware: a plugin in the Guition" compile_plugin; else skip "Firmware: a plugin in the Guition" "no build"; fi
-      fi
+      board_ok=$last_ok
       if [[ " ${small_flash[*]} " == *" $board "* ]]; then
-        if ((last_ok)); then run "Flash budget: $board" flash_budget "$board"; built_small+=("$board"); else skip "Flash budget: $board" "no build"; fi
+        if ((board_ok)); then run "Flash budget: $board" flash_budget "$board"; built_small+=("$board"); else skip "Flash budget: $board" "no build"; fi
+      fi
+      if [[ " ${PLUGIN_BOARDS[*]} " == *" $board "* ]]; then
+        if ((board_ok)); then
+          run "Firmware: a plugin in $board" compile_plugin "$board"
+          if ((last_ok)); then run "Literal margin: a plugin in $board" literal_margin "plugin-$board"; fi
+        else skip "Firmware: a plugin in $board" "no build"; fi
       fi
     done < <(board_entries)
     # With a board of 4 MB among them, the bridge those boards may need.
