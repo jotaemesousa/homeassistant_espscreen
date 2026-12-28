@@ -1010,7 +1010,13 @@
         "build_ended": "This build has already ended.",
         "log_gone": "This build log is no longer kept.",
         "friendly_name_quote": "A screen's name cannot hold \" or \\. Write 4 inch as 4in, for example.",
-        "chip_revision": "The chip revision must be a whole number, such as 302 for v3.2."
+        "chip_revision": "The chip revision must be a whole number, such as 302 for v3.2.",
+        "prebuilt": {
+          "building": "GitHub is still making the quick start of this version. Try again later, or build it yourself.",
+          "missing": "The quick start is not available right now. Build it yourself instead.",
+          "language": "The quick start does not have the letters of your language. Build it yourself instead.",
+          "revision": "The quick start does not fit the chip on this board. Build it yourself instead."
+        }
       },
       "updates": {
         "automatic": "Choose on or off for automatic updates.",
@@ -2646,6 +2652,13 @@
         "hold_timer": "Hold the tile to cancel the timer.",
         "detail_no_toggle": "A tap opens the card and no longer switches on or off. With {auto}, a tap switches and holding the tile opens the card."
       },
+      "press": {
+        "custom": "Something else",
+        "hold": "On hold",
+        "this_tile": "This tile",
+        "parts": "The keys and sliders on the tile keep working. This is for the rest of it.",
+        "needs_firmware": "This screen's firmware can't do this yet: press Update on the screen. Until then a tap opens the tile's card and holding it does what it always did."
+      },
       "guard": {
         "label": "Unlocking here",
         "confirm": "After a confirm",
@@ -3119,6 +3132,7 @@
         "icon_size_normal": "Normal",
         "icon_size_large": "Large",
         "kinds": {
+          "card": "Open its card",
           "none": "Nothing",
           "page": "Go to a page",
           "back": "Go back",
@@ -3869,7 +3883,7 @@
         "PANEL": "Display panel"
       },
       "choice_hint": {
-        "DISPLAY_MODEL": "Start with the first. Take the other when the screen stays black or shows noise or a garbled picture.",
+        "DISPLAY_MODEL": "Start with the first. Take another when the screen stays black or shows noise or a garbled picture.",
         "FLASH_SIZE": "Most of these boards have 16 MB. Take 8 MB when the screen stays black after the install and keeps starting again.",
         "BOARD_VARIANT": "Take the one you have. On the yellow board without a case, a tap on the top left would otherwise land on the bottom right.",
         "PANEL": "GX is almost always right: Seeed has built with it since July 2025. Take DX only when the screen does not answer your touch with GX."
@@ -4067,14 +4081,16 @@
           "write_self": "Download the file and put it on the screen with ESPHome Web. This page sees the screen as soon as it is on your Wi-Fi.",
           "wifi": "It starts up and joins your Wi-Fi. That usually takes less than a minute.",
           "wifi_calibrate": "It starts up and joins your Wi-Fi. It first asks you to tap a few crosshairs on the screen: that teaches it where your finger is.",
-          "ha": "Tessera adds it to ESPHome in Home Assistant and allows it to control your home. You don't have to do anything."
+          "ha": "Tessera adds it to ESPHome in Home Assistant and allows it to control your home. You don't have to do anything.",
+          "build_quick": "The ready-made software is fetched and gets your screen's name and Wi-Fi. This usually takes less than a minute."
         },
         "steps": {
           "build": "Making the software",
           "write": "Putting it on the screen",
           "write_self": "You put it on the screen",
           "wifi": "Starting and joining your Wi-Fi",
-          "ha": "Adding it to Home Assistant"
+          "ha": "Adding it to Home Assistant",
+          "build_quick": "Getting the software ready"
         },
         "may_close": "you can close this window",
         "keep_open_title": "Keep Tessera open",
@@ -4094,6 +4110,31 @@
           "wifi": "On your Wi-Fi",
           "ha": "In Home Assistant",
           "actions": "Allowed to control your home"
+        },
+        "way": {
+          "title": "How do you want to install it?",
+          "lead": "The software for this screen is ready. The quick start is best, unless you want plugins right away or have YAML of your own.",
+          "lead_build": "This screen's software is made for you first. That works just as well, it only takes longer.",
+          "quick": "Quick start",
+          "quick_detail": "Ready-made software, on your screen in a few minutes.",
+          "recommended": "Recommended",
+          "build": "Build it yourself",
+          "build_detail": "Made for this screen first, then installed.",
+          "build_instead": "Build it instead",
+          "points": {
+            "ready": "Nothing to build, so it installs very fast",
+            "own": "Gets your screen's name, Wi-Fi and language",
+            "camera": "Screen camera is included",
+            "later": "Plugins can still be added later, with an update",
+            "plugins": "Choose plugins now and they are in it right away",
+            "override": "Needed if you use your own YAML (local override)",
+            "slow": "Slow: often 5 to 20 minutes before it can install"
+          },
+          "why": {
+            "building": "GitHub is still making the quick start of this version. That can take half an hour. This page sees it when it is ready, or you can build it yourself now.",
+            "missing": "The quick start is not available right now. You can always build it yourself.",
+            "language": "The quick start does not have the letters of your language, so this screen gets software of its own."
+          }
         }
       },
       "no_usb": {
