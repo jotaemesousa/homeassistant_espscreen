@@ -33,6 +33,7 @@ subject in the same commit, and a measurement goes with it; the map is updated w
 | add a screen setting | docs/SETTINGS.md | `settings_screen.h`, `SETTING_RULES` in `screen_manager/app/core/settings.py` |
 | give a board a setting of its own (Extras: on the screen, in the app, in Home Assistant) | docs/SETTINGS.md, "A board's own settings" | `boards.yaml` `settings`, the board's `BOOT_BOARD_SETTINGS`, `entity_settings.py` |
 | add a board | docs/ADDING_A_BOARD.md, then docs/BOARD_RELEASES.md | `boards.yaml`, `packages/boards/<file>.yaml` |
+| change how someone adds a board of their own (a link, a folder, a zip), or the package they make one with | docs/OWN_BOARDS.md | `screen_manager/app/board_file.py`, `own_boards.py`, `tools/own_board.py`, `board_helper/`; after a change to `packages/`, `boards.yaml` or these tools: `tools/generate_board_kit.py` |
 | change sections on a page (titled groups of tiles) | docs/PAGES.md, "Sections" | `section_layout.h`, `module_sections.h`, `page_layout.py` (`sections_of`), `web/src/model/sections.ts` |
 | change the first layout the editor makes from a home (Auto layout), or how groups of tiles are placed on pages | docs/AUTO_LAYOUT.md | `web/src/model/auto-layout.ts`, `web/src/model/placement.ts`, `screen_manager/app/home_facts.py` |
 | add a part of the UI that only the larger boards get | docs/MODULES.md | `components/smart_display/modules.py`, `module_<name>.h` |
@@ -56,6 +57,7 @@ subject in the same commit, and a measurement goes with it; the map is updated w
 | change how pages are kept or prepared | docs/KEPT_PAGES.md, docs/PAGES.md | `kept_pages.h`, `page_protocol.h` |
 | give a part of the UI a keyboard, or add a keyboard layout | docs/KEYBOARD.md | `keyboard.h`, `keyboard_lvgl.h` |
 | change when a screen goes to standby, what wakes it, or Back to page 1 | docs/ARCHITECTURE.md, "The standby" | `screen_standby.h`, `tests/test_screen_standby.cpp` |
+| change how bright the glass is, or have it follow the light in the room | docs/ARCHITECTURE.md, "The standby" | `room_light.h`, `tests/test_room_light.cpp` |
 | change which of the alarm's keypad, a doorbell, a call, an alert and a popup has the glass, or add something that fills it by itself | docs/ARCHITECTURE.md, "Who has the glass" | `glass_owner.h`, `glass_views_lvgl.h`, `tests/test_glass_owner.cpp` |
 | change when an alert shows, what ends it, its blinks or what Home Assistant hears of it | docs/ARCHITECTURE.md, "An alert's life" | `alert_life.h`, `tests/test_alert_life.cpp` |
 | change the line a screen leaves in Home Assistant's logbook for an action (which screen, page and tile) | docs/ARCHITECTURE.md, "An action's line in the logbook" | `action_log.h`, `tests/test_action_log.cpp` |

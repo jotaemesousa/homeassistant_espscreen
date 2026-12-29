@@ -1119,6 +1119,7 @@
         "other_include": "This screen's YAML already has a different tessera_plugins include.",
         "link_invalid": "That is not a link to a GitHub repository (https://github.com/owner/repository).",
         "link_not_found": "No plugin was found there: no release, or no tessera-plugin.yaml in that folder.",
+        "link_no_branch": "This repository has no branch named {branch}.",
         "link_rate": "GitHub is not answering right now (too many questions in an hour). Try again later.",
         "folder": "The folder {folder} in tessera-plugins is not a plugin yet: {why}",
         "manifest": "The plugin's description is not valid: {why}",
@@ -1230,6 +1231,18 @@
         "enough": "Two files are already on their way. Try again in a moment.",
         "lost": "This file was let go because the app restarted. Add it again.",
         "unknown": "This screen's firmware can't do that yet."
+      },
+      "boards": {
+        "is_plugin": "This is a plugin, not a board. Add it on the Plugins page.",
+        "not_found": "No board was found there: no tessera-board.yaml in that place.",
+        "invalid": "This board can't be used yet. For its maker: {why}",
+        "taken": "You already have another board with this id: {name}. Forget that one first.",
+        "other_id": "The maker gave this board another id. Add it again as a new board.",
+        "no_folder": "There is no board in {folder}.",
+        "zip": "This is not a zip with one board in it.",
+        "slow": "Reading the board took too long. Try again.",
+        "in_use": "These screens still use this board: {screens}.",
+        "unknown": "Tessera does not have this board (any more)."
       }
     },
     "status": {
@@ -4158,6 +4171,27 @@
         "note": "Affiliate links: you pay the same or less.",
         "code": "For the discount at {shop}, log in to your account there and use code {code} at checkout.",
         "off": "{n}% off"
+      },
+      "own": {
+        "tag": "Added by you",
+        "add": "Add a board with a link or a folder",
+        "title": "Add a board",
+        "lead": "For a screen that Tessera doesn't know yet, made ready by someone else or by you.",
+        "file": "File",
+        "file_hint": "The zip someone sent you",
+        "folder_hint": "Put the board's folder in {folder} on your Home Assistant, and it shows up here.",
+        "read": "Read the board",
+        "warning": "Only add a board from someone you trust: its software runs on a device in your network.",
+        "made_by": "Made by {maker}, version {version}. Tessera has not tested this board.",
+        "page": "About this board",
+        "works": "Works",
+        "does_not_work": "Doesn't work",
+        "not_tested": "Not tested yet",
+        "forget": "Forget this board",
+        "update": "Update the board to version {version}",
+        "helper_title": "Your screen isn't in the list?",
+        "helper_text": "The board helper lets you make it work together with an AI such as Claude Code. It finds out how your board is wired and tests it with you over USB. You can use the result here or send it to someone.",
+        "helper_button": "Download the board helper"
       }
     },
     "alerts": {
@@ -5742,6 +5776,43 @@
       "contrast_tiles": "Tiles in contrast too",
       "contrast_tiles_hint": "The whole section in the other look, its tiles' cards too: dark cards on a dark panel by day, light ones in Dark mode."
     },
+    "places": {
+      "gear": "Set up this page",
+      "gear_aria": "Set up page {page}",
+      "console": "Console",
+      "widgets": "Sidebar",
+      "light": "Light console",
+      "bar_settings": "Top bar settings",
+      "pager_settings": "Dock and pages",
+      "page_settings": "Page settings",
+      "add": "Add",
+      "inside": "What is in it",
+      "ground": "Background",
+      "ground_dark": "Dark",
+      "ground_light": "Light",
+      "takes_console": "Heating, lights, music, a vacuum, locks and covers, each as a ring you can turn.",
+      "takes_widgets": "Information to read: the time, the weather, your agenda, a to-do list, sensors and widgets of plugins.",
+      "room_console": "{n} of {most} rings used",
+      "room_widgets": "{n} of {most} rows used",
+      "remove_console": "Remove the console",
+      "remove_widgets": "Remove the sidebar",
+      "for_console": "For the console",
+      "for_widgets": "For the sidebar",
+      "show_all": "Show everything again",
+      "only_widgets": "This widget only goes in the sidebar.",
+      "turn_on_console": "Turn on the console",
+      "turn_on_widgets": "Turn on the sidebar",
+      "not_in_console": "That does not go in the console. The library now shows what does.",
+      "not_in_widgets": "That does not go in the sidebar. The library now shows what does.",
+      "no_glass": "This glass is too small for that.",
+      "page_full": "There is no page left for the tiles that have to make room.",
+      "there": "This page already has one.",
+      "console_full": "The console is full. Drag a tile onto a ring to swap them.",
+      "column_full": "The sidebar is full. Make a widget lower first.",
+      "moved_on": "Tiles moved to page {page}: {n}",
+      "off_with_widgets": "Sidebar removed, with the widgets that only fit there: {n}",
+      "update_screen": "This screen does not draw this yet. Update its firmware to see it on the glass."
+    },
     "auto": {
       "groups": {
         "lights": "Lights",
@@ -6059,16 +6130,28 @@
         "again": "You find these ideas again under Ideas in the sidebar."
       },
       "ideas": {
+        "home": {
+          "label": "Console",
+          "title": "Your whole home at a glance",
+          "text": "Large rings for the heating, a lamp, your music and the robot, turned with a finger. Beside them a calm column with the time, the weather and the day's plans.",
+          "needs": "The console fits every screen. The sidebar is for screens of 7 inches and more."
+        },
+        "door": {
+          "label": "Doorbell and calls",
+          "title": "Answer the door from any room",
+          "text": "Someone rings and the screen shows who it is, with keys to talk and to open the door. Screens call each other too, with video where there is a camera.",
+          "needs": "Set the doorbell up under Events. Live picture, sound and calls need a screen with an ESP32-P4."
+        },
         "energy": {
           "label": "Energy",
           "title": "See where your power goes",
-          "text": "Solar, the grid, the battery and your biggest users in one live picture, straight from Home Assistant's Energy dashboard. Tap a circle for its day.",
+          "text": "Solar, the grid, the battery and your biggest users in one live picture, straight from Home Assistant's Energy dashboard. Rings, tapes and bars show any other sensor in its range.",
           "needs": "Needs the Energy dashboard set up in Home Assistant."
         },
         "music": {
           "label": "Music",
           "title": "The album cover, big",
-          "text": "Grow a player's tile and its cover fills it edge to edge, with the track and the keys at its corners.",
+          "text": "Grow a player's tile and its cover fills it edge to edge. Browse your playlists and albums on the screen and play them on any speaker in the house.",
           "needs": "The large cover is for screens of 7 inches and more."
         },
         "calendar": {
@@ -6107,18 +6190,6 @@
           "text": "A weather tile shows the coming days or the coming hours, with the rain and its chance.",
           "needs": "Works with any weather entity in Home Assistant."
         },
-        "meters": {
-          "label": "Meters",
-          "title": "Sensors at a glance",
-          "text": "Rings, tapes and bars show where a value stands in its range, with its day behind it.",
-          "needs": "For any sensor with a number."
-        },
-        "albums": {
-          "label": "Music library",
-          "title": "Your music, by its covers",
-          "text": "Browse playlists and albums on the screen and play them on any speaker in the house.",
-          "needs": "Needs a player whose library Home Assistant can browse, such as Spotify or Sonos."
-        },
         "clocks": {
           "label": "Screensaver",
           "title": "A clock while the screen rests",
@@ -6128,8 +6199,8 @@
         "events": {
           "label": "Events",
           "title": "When something happens, the screen says so",
-          "text": "An automation shows an alert with keys to answer it, a doorbell opens its camera with a key to talk, and screens call each other.",
-          "needs": "Set them up under Events. Calls and a doorbell's live picture with sound need a screen with an ESP32-P4."
+          "text": "An automation shows an alert over the page, with keys to answer it: the garage door is still open, the washing machine is done.",
+          "needs": "Set them up under Events."
         },
         "plugins": {
           "label": "Plugins",

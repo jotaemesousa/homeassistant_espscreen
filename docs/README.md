@@ -64,6 +64,7 @@
 - [P4_AUDIO.md](P4_AUDIO.md): that panel's audio: gain and echo cancellation.
 - [WAVESHAREP47B.md](WAVESHAREP47B.md): the Waveshare ESP32-P4-WIFI6-Touch-LCD-7B, 7 inch, rev3 ESP32-P4.
 - [WAVESHAREP47.md](WAVESHAREP47.md): the Waveshare ESP32-P4-WIFI6-Touch-LCD-7, 7 inch, 1280 × 720.
+- [WAVESHAREP443.md](WAVESHAREP443.md): the Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3, 4.3 inch, 800 × 480.
 - [WAVESHARE101.md](WAVESHARE101.md): the Waveshare ESP32-P4-WIFI6-Touch-LCD-10.1, 10.1 inch, 1280 × 800, with pre-v3 or rev3
   silicon.
 - [WAVESHARE7.md](WAVESHARE7.md): the Waveshare ESP32-S3-Touch-LCD-7, and the backlight mod that makes it dim.
@@ -90,6 +91,7 @@
 - [RESPONSIVE.md](RESPONSIVE.md): how one firmware fits every glass: looks, grids, the font set and card design rules.
 - [MODULES.md](MODULES.md): tiers and modules, the parts of the UI only boards with 8 MB of flash or more get (a recipe).
 - [ADDING_A_BOARD.md](ADDING_A_BOARD.md): adding a board, from its datasheet to the glass.
+- [OWN_BOARDS.md](OWN_BOARDS.md): a board someone adds to their own app with a link, a folder or a zip, and the package to make one with.
 - [CHIP_REVISIONS.md](CHIP_REVISIONS.md): why a screen's firmware is built for its chip's silicon revision, where Tessera
   reads it, and adding a rule when a chip changes its silicon (a recipe).
 - [BOARD_RELEASES.md](BOARD_RELEASES.md): which boards a change reaches, and the firmware number it gets.
