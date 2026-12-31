@@ -79,7 +79,46 @@ def alert_lines(values):
                                              int(values['FONT_SUBLABEL_BIG_SIZE']))}
 
 
+def dock_band(values, both):
+    """What the Dock takes from the tiles where it always stands, in pixels: [lying down, standing up], or None on a glass
+    of 4 inches and less and on paper, where it only comes over the page. dock_layout.h band() in Python, with the fonts
+    module_dock.h gives it (the tile's icon, the small icon, a name's line); tests/test_dock_band.py holds the two
+    together."""
+    core = profiles.CORE.read_text()
+    dpi = round(float(values['DISPLAY_DPI']))
+    if int(math.hypot(int(values['PANEL_W']), int(values['PANEL_H'])) * 10 / dpi + 0.5) < 42 or int(str(values.get('PAPER_INKS', '0')).strip('"') or 0):
+        return None
+
+    def mm(length):
+        return (dpi * length + 12) // 25
+
+    def line(font, size):
+        return font_metrics.line_height(profiles.ROOT / font_metrics.font_file(core, font, values), int(values[size]))
+    name, icons = line('sublabel', 'FONT_SUBLABEL_SIZE'), (line('materialdesign_icons', 'FONT_ICON_SIZE'), line('materialdesign_icons_mini', 'FONT_ICON_MINI_SIZE'))
+    air, between = mm(1) * 13 // 10, mm(1) * 35 // 100
+    large, small = (icon + between + name + 2 * air for icon in icons)
+
+    def band(height):
+        shelf = large if large * 1000 <= height * 145 else small
+        return shelf + min(int(values['GRID_GAP_X']), mm(2)) + min(mm(7) // 2, height // 24)
+    return [band(both[side]['height']) for side in ('landscape', 'portrait')]
+
+
 STATUSES = ('stable', 'new', 'experimental')
+
+
+def editions_of(board, entry, choices):
+    """The other editions of this board's prebuilt firmware (docs/PREBUILT.md), {name: [plugin]}, as boards.yaml writes
+    them. A name goes into the firmware's own, beside the parts chosen for the board, so it is a plain word and never one
+    of those parts."""
+    editions = entry.get('prebuilt') or {}
+    parts = {option.lower() for options in choices.values() for option in options}
+    word = re.compile(r'[a-z][a-z0-9_]*')
+    for name, plugins in editions.items() if isinstance(editions, dict) else [(editions, None)]:
+        if not (isinstance(name, str) and re.fullmatch(r'[a-z][a-z0-9]*', name) and name not in parts and isinstance(plugins, list)
+                and plugins and len(set(plugins)) == len(plugins) and all(isinstance(one, str) and word.fullmatch(one) for one in plugins)):
+            raise SystemExit(f'boards.yaml: {board} prebuilt is a name for each edition with its plugins, "full: [tap_sound]"')
+    return editions
 
 
 def catalog_of(board, values, lying):
@@ -127,13 +166,15 @@ def catalog_of(board, values, lying):
         steps = board_steps.checked(entry.get('steps'))
     except ValueError as error:
         raise SystemExit(f'boards.yaml: {board}: {error}') from None
+    editions = editions_of(board, entry, choices)
     return {'order': list(profiles.CATALOG).index(board), 'name': entry['name'].strip(), 'model': entry['model'].strip(),
             'status': entry['status'], 'recommended': recommended,
             'inch': round(math.hypot(lying['width'], lying['height']) / float(values['DISPLAY_DPI']), 1),
             # A controller can use a driver's protocol under another platform name (ST7121 on st7123).
             'touch': values.get('TOUCH_CONTROLLER', touch[1].split('_')[0].upper() if touch else '').strip('"'),
             'calibrate': any(path.name == 'resistive-touch.yaml' for path in chain),
-            'choices': choices, 'settings': settings, **({'steps': steps} if steps else {})}
+            'choices': choices, 'settings': settings, **({'steps': steps} if steps else {}),
+            **({'prebuilt': editions} if editions else {})}
 
 
 def chip_of(board):
@@ -296,6 +337,11 @@ def shape_of(board):
              # a fix for this board alone went out after it (docs/BOARD_RELEASES.md). The
              # update offer goes by it, so a fix for one board is not an update for every other one.
              'firmware': values['SCREEN_FIRMWARE_VERSION'].strip('"')}
+    # The band of the Dock that always stands at the foot, on the boards that offer it (docs/MODULES.md, "The Dock"): the
+    # editor's page and the MCP server's places leave it the room that the screen does.
+    dock = dock_band(values, both) if 'dock' in shape['modules'] else None
+    if dock:
+        shape['spacing']['dock'] = dock
     # A board that draws camera pictures includes features/camera.yaml, which states the canvas they fill
     # (CAMERA_FULL_*). Without it the board has no camera at all, like the CYD: the manager then refuses a camera
     # tile instead of sending a picture that never arrives.

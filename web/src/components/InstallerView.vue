@@ -29,7 +29,7 @@ provide(INSTALLER, install);
 if (router.currentRoute.value.query.try === "preview") install.tryVirtual();
 const setup = computed(() => install.installer.view === "setup");
 const physical = computed(() => install.mode === "physical");
-const showBack = computed(() => setup.value && (!physical.value || install.step > 1 || install.browse));
+const showBack = computed(() => setup.value && (!physical.value || install.step > 1 || install.browse || install.installer.goingOn));
 function back() { if (physical.value) install.back(); else install.realScreen(); }
 // The key at the bottom: Continue, or on the last step what it does with this way.
 const goLabel = computed(() => t(install.form.target === "download" ? "editor.installer.flow.go_download" : "editor.installer.flow.go_install"));
@@ -67,7 +67,7 @@ watch(() => [install.step, install.browse, install.adding, install.installer.vie
       <footer class="ob-foot">
         <p v-if="install.status" class="ob-error" id="install-status" role="status">{{ install.status }}</p>
         <button v-if="!physical" type="submit" class="ob-go" id="virtual-create">{{ t("editor.preview.create") }}</button>
-        <button v-else-if="install.stage !== 'connect' && !install.adding" type="button" class="ob-go" id="setup-next" :disabled="!install.canGoOn" @click="install.next">{{ t("editor.installer.flow.continue") }}</button>
+        <button v-else-if="install.stage !== 'connect' && !install.adding" type="button" class="ob-go" id="setup-next" :disabled="!install.canGoOn" @click="install.next"><span v-if="install.fetching" class="spin small"></span>{{ t("editor.installer.flow.continue") }}</button>
         <button v-else-if="install.stage === 'connect'" type="submit" class="ob-go" id="install-go" :disabled="install.goDisabled">
           <span v-if="install.submitting" class="spin small"></span>{{ goLabel }}</button>
         <!-- One quiet way out per step, under the key. -->

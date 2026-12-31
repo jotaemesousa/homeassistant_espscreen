@@ -107,6 +107,14 @@ class Sidecars:
         LOG.info('%s included %s, which was gone: wrote it again, empty', profile.name, path.name)
         return True
 
+    def has_override(self, name):
+        """Whether someone wrote lines of their own in a screen's Override YAML; New screen leaves it empty."""
+        try:
+            _, path = self.sidecar(name, self.OVERRIDE_SUFFIX)
+            return path.is_file() and path.read_text().strip() not in ('', '{}')
+        except (OSError, ValueError):
+            return False
+
     def save_override(self, name, content):
         profile, path = self.sidecar(name, self.OVERRIDE_SUFFIX)
         content = valid_override(content, self.OVERRIDE_LIMIT)
@@ -117,7 +125,7 @@ class Sidecars:
             refuse('substitutions_in_profile', names=', '.join(clash))
         # The sidecar first: a profile must never include a file that isn't there.
         atomic.write_text(path, content)
-        self.quick.discard(profile.name)   # an override goes into a build of its own only (docs/PREBUILT.md)
+        self.quick.pop(profile.name, None)   # an override goes into a build of its own only (docs/PREBUILT.md)
         self._attach(profile, 'local_overrides', path.name)
         return self.override(profile.name)
 
